@@ -1266,3 +1266,8 @@ commands; it is no longer required.
 
 See [`docs/SANDBOX.md`](docs/SANDBOX.md) for the runner API, per-task internal
 network, HTTP/SOCKS5 egress allowlist proxy, and security boundary.
+
+
+## Optional NEXUS integration
+
+ARTEX remains independently usable. The proposed read-only workflow/evidence bridge and strict target-scope boundary are documented in [NEXUS Workflow Bridge](docs/integrations/nexus-workflow-bridge.md). NEXUS worker authorization never replaces ARTEX target authorization or runner policy.
