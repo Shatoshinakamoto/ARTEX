@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
+import { MCP_COMMANDS, MCP_TIMEOUTS } from "@/lib/input-choices";
 import type { MCPServer } from "@/lib/types";
 
 import { type FormState, initialMCPPageState, type MCPEditorTab, mcpPageReducer } from "./_state/mcp-page.reducer";
@@ -248,6 +249,7 @@ export default function MCPPage() {
             <div className="grid gap-2">
               <Label htmlFor="m-cmd">{t("Command")}</Label>
               <Input
+                choices={MCP_COMMANDS}
                 id="m-cmd"
                 className="font-mono"
                 placeholder="npx"
@@ -286,6 +288,7 @@ export default function MCPPage() {
             </div>
             <Label htmlFor="m-timeout">{t("Request timeout (seconds, default 120)")}</Label>
             <Input
+              choices={MCP_TIMEOUTS}
               id="m-timeout"
               type="number"
               min={5}

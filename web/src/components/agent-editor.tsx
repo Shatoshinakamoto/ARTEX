@@ -37,6 +37,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
+import { INTERVAL_SECONDS, LOOP_TURNS, PARALLEL, RUN_SECONDS, WRAPUP_TURNS } from "@/lib/input-choices";
 import type { Agent, AgentTrigger, Tool } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -336,6 +337,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                         {t("Max loop turns (0 = unlimited)")}
                       </Label>
                       <Input
+                        choices={LOOP_TURNS}
                         id="max-turns"
                         type="number"
                         min={0}
@@ -349,6 +351,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                         {t("Run duration (seconds, 0 = unlimited)")}
                       </Label>
                       <Input
+                        choices={RUN_SECONDS}
                         id="run-seconds"
                         type="number"
                         min={0}
@@ -657,6 +660,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
               })}
             </Label>
             <Input
+              choices={WRAPUP_TURNS}
               id="wrapup-turns"
               type="number"
               min={0}
@@ -1120,6 +1124,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
                 {t("Max concurrency (0 = unlimited)")}
               </Label>
               <Input
+                choices={PARALLEL}
                 id="tr-maxpar"
                 type="number"
                 min={0}
@@ -1177,6 +1182,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
                   {t("Every")}
                 </Label>
                 <Input
+                  choices={INTERVAL_SECONDS}
                   id="tr-interval"
                   type="number"
                   min={1}
