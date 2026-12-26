@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -114,11 +115,16 @@ func (f *fakeDocker) seen(prefix string) bool {
 	return false
 }
 
-func newFakeDockerBackend(t *testing.T, f http.Handler) *DockerBackend {
+func listenFakeDocker(t *testing.T, f http.Handler) string {
 	t.Helper()
-	sock := filepath.Join(t.TempDir(), "docker.sock")
+	dir, err := os.MkdirTemp("", "ax")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sock := filepath.Join(dir, "d.sock")
 	ln, err := net.Listen("unix", sock)
 	if err != nil {
+		_ = os.RemoveAll(dir)
 		t.Fatal(err)
 	}
 	srv := &http.Server{Handler: f}
@@ -126,8 +132,14 @@ func newFakeDockerBackend(t *testing.T, f http.Handler) *DockerBackend {
 	t.Cleanup(func() {
 		_ = srv.Close()
 		_ = ln.Close()
+		_ = os.RemoveAll(dir)
 	})
-	return NewDockerBackend(DockerConfig{SocketPath: sock})
+	return sock
+}
+
+func newFakeDockerBackend(t *testing.T, f http.Handler) *DockerBackend {
+	t.Helper()
+	return NewDockerBackend(DockerConfig{SocketPath: listenFakeDocker(t, f)})
 }
 
 func seedTask(b *DockerBackend, taskID, workerID, proxyID, netName string) *taskContainers {

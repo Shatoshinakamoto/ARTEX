@@ -478,12 +478,7 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			sock := filepath.Join(t.TempDir(), "docker.sock")
-			ln, err := net.Listen("unix", sock)
-			if err != nil {
-				t.Fatal(err)
-			}
-			srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			sock := listenFakeDocker(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/networks/") {
 					_ = json.NewEncoder(w).Encode(map[string]any{
 						"Name":     "artex-task-t1",
@@ -493,15 +488,10 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 					return
 				}
 				w.WriteHeader(http.StatusNotFound)
-			})}
-			go func() { _ = srv.Serve(ln) }()
-			t.Cleanup(func() {
-				_ = srv.Close()
-				_ = ln.Close()
-			})
+			}))
 
 			b := NewDockerBackend(DockerConfig{SocketPath: sock})
-			err = b.ensureNetwork(context.Background(), "artex-task-t1", true, "t1")
+			err := b.ensureNetwork(context.Background(), "artex-task-t1", true, "t1")
 			if tc.wantErr && err == nil {
 				t.Fatalf("expected error for %s, got nil", tc.name)
 			}
@@ -516,13 +506,8 @@ func TestDockerBackendRejectsUnsafeExistingNetwork(t *testing.T) {
 // on a cached dead worker container, ensureTask removes it and creates a fresh
 // worker container rather than returning the stale ID.
 func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "docker.sock")
-	ln, err := net.Listen("unix", sock)
-	if err != nil {
-		t.Fatal(err)
-	}
 	var workerCreates atomic.Int32
-	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	sock := listenFakeDocker(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
 		switch {
 		case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/artex-task-"):
@@ -550,12 +535,7 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 		default:
 			w.WriteHeader(http.StatusOK)
 		}
-	})}
-	go func() { _ = srv.Serve(ln) }()
-	t.Cleanup(func() {
-		_ = srv.Close()
-		_ = ln.Close()
-	})
+	}))
 
 	ws := t.TempDir()
 	au := t.TempDir()
@@ -589,15 +569,10 @@ func TestDockerBackendRecreatesDeadWorker(t *testing.T) {
 // TestDockerBackendWorkerPythonBytecodeEnv pins the worker env that keeps Python
 // from loading a __pycache__ shipped in /workspace.
 func TestDockerBackendWorkerPythonBytecodeEnv(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "docker.sock")
-	ln, err := net.Listen("unix", sock)
-	if err != nil {
-		t.Fatal(err)
-	}
 	var mu sync.Mutex
 	var workerEnv []string
 	var workerTmpfs map[string]string
-	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	sock := listenFakeDocker(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
 		switch {
 		case r.Method == http.MethodGet && p == "/networks":
@@ -634,12 +609,7 @@ func TestDockerBackendWorkerPythonBytecodeEnv(t *testing.T) {
 		default:
 			w.WriteHeader(http.StatusOK)
 		}
-	})}
-	go func() { _ = srv.Serve(ln) }()
-	t.Cleanup(func() {
-		_ = srv.Close()
-		_ = ln.Close()
-	})
+	}))
 
 	ws := t.TempDir()
 	au := t.TempDir()

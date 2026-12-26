@@ -2,6 +2,8 @@ module github.com/Autumn-27/artex
 
 go 1.26.11
 
+toolchain go1.27.5
+
 require (
 	github.com/Autumn-27/norma v0.4.11
 	github.com/andybalholm/brotli v1.3.0
@@ -20,7 +22,7 @@ require (
 	github.com/miekg/dns v1.1.74
 	github.com/projectdiscovery/dnsx v1.2.3
 	golang.org/x/crypto v0.60.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	golang.org/x/text v0.44.0
 	modernc.org/sqlite v1.52.0
 	mvdan.cc/sh/v3 v3.14.1
