@@ -124,6 +124,7 @@ import { useQueryState } from "@/hooks/use-query-state";
 import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import { formatBytes, formatTokens } from "@/lib/format";
+import { HEARTBEATS_MIN, PARALLEL, TASK_TIMEOUTS_MIN } from "@/lib/input-choices";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
 import { setVisibleInterval } from "@/lib/polling";
 import { type SortDirection, useStoredSortPreference } from "@/lib/sort-preference";
@@ -1154,6 +1155,7 @@ function ConcurrencySettingsDialog() {
             <div className="grid gap-2">
               <Label htmlFor="task-concurrency-limit">{t("Max concurrent tasks")}</Label>
               <Input
+                choices={PARALLEL}
                 id="task-concurrency-limit"
                 type="number"
                 min={1}
@@ -3549,6 +3551,7 @@ function CreateTaskSheet({
                 <div className="grid gap-2">
                   <Label htmlFor="timeout-min">{t("Task timeout (minutes, optional)")}</Label>
                   <Input
+                    choices={TASK_TIMEOUTS_MIN}
                     id="timeout-min"
                     type="number"
                     min={0}
@@ -3566,6 +3569,7 @@ function CreateTaskSheet({
                 <div className="grid gap-2">
                   <Label htmlFor="heartbeat-min">{t("planner heartbeat (minutes)")}</Label>
                   <Input
+                    choices={HEARTBEATS_MIN}
                     id="heartbeat-min"
                     type="number"
                     min={10}

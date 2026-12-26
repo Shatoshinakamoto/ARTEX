@@ -30,6 +30,15 @@ import { useQueryState } from "@/hooks/use-query-state";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import {
+  ANSWER_TOKENS,
+  CONTEXT_WINDOWS_K,
+  LOCAL_PROXIES,
+  modelServerChoices,
+  PER_MINUTE,
+  PER_SECOND,
+  SESSION_HEADERS,
+} from "@/lib/input-choices";
+import {
   OPENAI_COMPATIBLE_BASE_PLACEHOLDER,
   OPENAI_COMPATIBLE_PRESET,
   openAICompatiblePresetMissingBaseURL,
@@ -730,6 +739,7 @@ function ProfileSheet({
               {format === "bedrock-gateway" ? "Gateway base URL (required)" : t("Base URL (optional)")}
             </Label>
             <Input
+              choices={modelServerChoices(format)}
               id="p-base-url"
               className="font-mono"
               placeholder={basePlaceholder}
@@ -776,6 +786,7 @@ function ProfileSheet({
           <div className="grid gap-2">
             <Label htmlFor="p-proxy">{t("Proxy (optional)")}</Label>
             <Input
+              choices={LOCAL_PROXIES}
               id="p-proxy"
               className="font-mono"
               placeholder="socks5://user:pass@127.0.0.1:1080 · http://127.0.0.1:8080"
@@ -811,6 +822,7 @@ function ProfileSheet({
             </p>
             {sessionHeaderMode === "custom" && (
               <Input
+                choices={SESSION_HEADERS}
                 id="p-session-header"
                 className="font-mono"
                 placeholder={t("e.g. x-session-id")}
@@ -914,15 +926,30 @@ function ProfileSheet({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-2">
               <Label htmlFor="p-rps">{t("Rate limit per second")}</Label>
-              <Input id="p-rps" type="number" min={0} value={rps} onChange={(e) => setField({ rps: e.target.value })} />
+              <Input
+                choices={PER_SECOND}
+                id="p-rps"
+                type="number"
+                min={0}
+                value={rps}
+                onChange={(e) => setField({ rps: e.target.value })}
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="p-rpm">{t("Rate limit per minute")}</Label>
-              <Input id="p-rpm" type="number" min={0} value={rpm} onChange={(e) => setField({ rpm: e.target.value })} />
+              <Input
+                choices={PER_MINUTE}
+                id="p-rpm"
+                type="number"
+                min={0}
+                value={rpm}
+                onChange={(e) => setField({ rpm: e.target.value })}
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="p-cw">{t("Context window (K)")}</Label>
               <Input
+                choices={CONTEXT_WINDOWS_K}
                 id="p-cw"
                 type="number"
                 min={0}
@@ -1030,6 +1057,7 @@ function ProfileSheet({
                 </p>
               </div>
               <Input
+                choices={ANSWER_TOKENS}
                 id="p-max-tokens"
                 type="number"
                 min={0}
