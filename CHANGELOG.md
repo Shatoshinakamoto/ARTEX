@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Model floor.** `ARTEX_MIN_TOOL_CALL` and `ARTEX_MIN_INSTRUCTION` require a benchmark score before a model may drive a task, judged from a `nexus-bench score` report (`ARTEX_MODEL_FLOOR_SCORES`). Off unless set. See [docs/model-floor.md](docs/model-floor.md).
+
 ### Security
 
 - **SQLite 3.54 through `modernc.org/sqlite` v1.64.0** (CVE-2026-119375, CWE-908). SQLite before 3.54.0 can return stale process memory when it opens a crafted database together with a crafted `-wal` file. ARTEX uses SQLite for its traffic store and opens only files it wrote itself, so the risk was low: someone would need to write to the data folder first.

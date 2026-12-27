@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"iter"
 	"log"
+	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -18,9 +19,15 @@ import (
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/artex/llmrec"
+	"github.com/Autumn-27/artex/modelfloor"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 )
+
+// modelFloor is the operator's minimum-score rule for models that drive a task, read once at
+// first use (ARTEX_MIN_TOOL_CALL, ARTEX_MIN_INSTRUCTION); nil when no minimum is set.
+// SECURITY: it comes from the process environment only, never from a request or a stored setting.
+var modelFloor = sync.OnceValue(func() *modelfloor.Floor { return modelfloor.FromEnv(os.Getenv) })
 
 type taskAgentBundle struct {
 	runtime        *taskLLMRuntime // goal decomposition runtime
@@ -222,6 +229,10 @@ func (r *taskLLMRuntime) currentFor(ctx context.Context) (taskLLMSelection, erro
 	t, _ := r.s.m.Task(r.taskID)
 	sel := taskLLMSelection{task: t, revision: pt.LLMChainRevision}
 	if prov, cfg, id, ok := r.s.agentBindingProvider(r.agentKey); ok {
+		// SECURITY: every way out of this function that hands over a provider passes the floor.
+		if err := modelFloor().Check(cfg.Model); err != nil {
+			return sel, err
+		}
 		sel.provider, sel.retry = prov, cfg.Retry
 		sel.healthProfileID = healthIDFor(prov, id)
 		return sel, nil
@@ -240,6 +251,9 @@ func (r *taskLLMRuntime) currentFor(ctx context.Context) (taskLLMSelection, erro
 		if !ok {
 			return sel, fmt.Errorf("LLM profile #%d is missing or invalid", sel.profileID)
 		}
+		if err := modelFloor().Check(cfg.Model); err != nil {
+			return sel, err
+		}
 		sel.provider, sel.retry = prov, cfg.Retry
 		sel.healthProfileID = sel.profileID // chain selections never go through the Pool
 		return sel, nil
@@ -247,6 +261,9 @@ func (r *taskLLMRuntime) currentFor(ctx context.Context) (taskLLMSelection, erro
 	prov, cfg, id, ok := r.s.globalProviderWithProfile()
 	if !ok {
 		return sel, fmt.Errorf("task %s has no available fallback LLM provider: %w", r.taskID, agent.ErrGoalDecompositionNoProvider)
+	}
+	if err := modelFloor().Check(cfg.Model); err != nil {
+		return sel, err
 	}
 	sel.provider, sel.retry = prov, cfg.Retry
 	sel.healthProfileID = healthIDFor(prov, id)

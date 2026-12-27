@@ -299,6 +299,10 @@ func (s *Server) poolChain(headID int64, headProv llm.Provider, headCfg agent.Co
 		if p.ID == headID {
 			continue
 		}
+		// SECURITY: failover must not hand a run to a model under the operator's floor.
+		if modelFloor().Check(p.Model) != nil {
+			continue
+		}
 		// The globally active profile outranks the others when it isn't the head
 		// (bound-fallback chains), so it stays the first fallback tried.
 		rank := p.Priority
