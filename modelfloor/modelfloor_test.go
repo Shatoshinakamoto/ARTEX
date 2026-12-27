@@ -42,6 +42,20 @@ func TestOffWithoutAMinimum(t *testing.T) {
 	}
 }
 
+// Only a minimum switches the check on: a report path or the imported setting alone, even a wrong
+// one, changes nothing.
+func TestOtherSettingsAloneSwitchNothingOn(t *testing.T) {
+	for _, env := range []map[string]string{
+		{"ARTEX_MODEL_FLOOR_SCORES": "/nonexistent"},
+		{"ARTEX_MODEL_FLOOR_IMPORTED": "allow"},
+		{"ARTEX_MODEL_FLOOR_IMPORTED": "nonsense", "ARTEX_MIN_TOOL_CALL": "  "},
+	} {
+		if FromEnv(func(k string) string { return env[k] }) != nil {
+			t.Fatalf("%v switched the check on", env)
+		}
+	}
+}
+
 func TestLowestOfAGroupCounts(t *testing.T) {
 	f := floor(t, good, map[string]string{"ARTEX_MIN_TOOL_CALL": "0.7", "ARTEX_MIN_INSTRUCTION": "0.8"})
 	for _, name := range []string{"qwen2.5:7b", "ollama/Qwen2.5-7B#tier=apex", "bafyA"} {
