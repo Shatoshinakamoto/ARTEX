@@ -1686,7 +1686,7 @@ func (s *Server) fsUploadSkill(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, 400, "file too large: "+rel)
 			return
 		}
-		dst := filepath.Join(tmp, clean)
+		dst := filepath.Join(tmp, filepath.FromSlash(clean))
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 			writeErr(w, 500, err.Error())
 			return
@@ -1827,9 +1827,10 @@ func skillRelPath(file string) (string, string) {
 		return "", "invalid path: must be relative with no empty segments"
 	}
 	// 4. Normalize and final safety re-check after Clean.
-	//    filepath.Clean removes redundant separators and resolves single dots.
-	clean := filepath.Clean(file)
-	if clean == "." || filepath.IsAbs(clean) || strings.HasPrefix(clean, "..") {
+	//    path.Clean keeps POSIX '/' separators (zip archive and API skill paths
+	//    are always '/'-delimited) and removes redundant '.' segments.
+	clean := path.Clean(file)
+	if clean == "." || path.IsAbs(clean) || filepath.IsAbs(clean) || strings.HasPrefix(clean, "..") {
 		return "", "invalid path"
 	}
 	return clean, ""

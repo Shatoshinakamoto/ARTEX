@@ -2,6 +2,8 @@ module github.com/Autumn-27/artex
 
 go 1.26.12
 
+toolchain go1.27.5
+
 require (
 	github.com/Autumn-27/norma v0.4.11
 	github.com/andybalholm/brotli v1.3.0
