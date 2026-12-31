@@ -22,6 +22,7 @@ import { useQueryState } from "@/hooks/use-query-state";
 import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import { formatTokens } from "@/lib/format";
+import { WAIT_SECONDS } from "@/lib/input-choices";
 import type { InterceptAction, InterceptRule, JudgeConfig, JudgeDayUsage, Tool } from "@/lib/types";
 
 import { initialInterceptPageState, interceptPageReducer, type RuleForm } from "./_state/intercept-page.reducer";
@@ -351,6 +352,7 @@ function JudgeCard() {
                 </Field>
                 <Field label={t("Model judge timeout (seconds)")}>
                   <Input
+                    choices={WAIT_SECONDS}
                     type="number"
                     min={1}
                     value={cfg.timeout_seconds}
@@ -385,6 +387,7 @@ function JudgeCard() {
                 </p>
                 <Field label={t("Approval wait timeout (seconds)")}>
                   <Input
+                    choices={WAIT_SECONDS}
                     type="number"
                     min={5}
                     value={cfg.ask_timeout_seconds}
@@ -874,6 +877,7 @@ export default function InterceptPage() {
                   <div className="flex items-end gap-3">
                     <Field label={t("Timeout (seconds)")}>
                       <Input
+                        choices={WAIT_SECONDS}
                         type="number"
                         min={5}
                         className="w-28"

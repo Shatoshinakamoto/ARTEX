@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useQueryState } from "@/hooks/use-query-state";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
+import { HTTP_METHODS, LOCAL_PROXIES, REQUEST_TIMEOUTS_MS } from "@/lib/input-choices";
 import type { Agent, Tool } from "@/lib/types";
 
 import {
@@ -762,7 +763,12 @@ function CustomToolDialog({
               <div className="flex gap-2">
                 <div className="grid gap-1.5">
                   <Label className="text-xs">{t("Method")}</Label>
-                  <Input className="w-24" value={ex.method} onChange={(e) => setExField({ method: e.target.value })} />
+                  <Input
+                    choices={HTTP_METHODS}
+                    className="w-24"
+                    value={ex.method}
+                    onChange={(e) => setExField({ method: e.target.value })}
+                  />
                 </div>
                 <div className="grid flex-1 gap-1.5">
                   <Label className="text-xs">{t("URL (may contain {param})")}</Label>
@@ -796,6 +802,7 @@ function CustomToolDialog({
                 <div className="grid gap-1.5">
                   <Label className="text-xs">{t("Proxy URL (empty = direct)")}</Label>
                   <Input
+                    choices={LOCAL_PROXIES}
                     className="font-mono text-xs w-56"
                     value={ex.proxy}
                     onChange={(e) => setExField({ proxy: e.target.value })}
@@ -818,6 +825,7 @@ function CustomToolDialog({
               <div className="grid gap-1.5">
                 <Label className="text-xs">{t("Timeout (ms, empty = default)")}</Label>
                 <Input
+                  choices={REQUEST_TIMEOUTS_MS}
                   type="number"
                   className="w-32"
                   value={ex.timeout_ms}

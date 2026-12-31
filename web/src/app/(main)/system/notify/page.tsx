@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useQueryState } from "@/hooks/use-query-state";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
+import { ASSET_COUNTS, DIGEST_MINUTES, PER_MINUTE, SUMMARY_LENGTHS } from "@/lib/input-choices";
 import type { NotificationChannel, NotificationFilter } from "@/lib/types";
 
 import {
@@ -322,6 +323,7 @@ export default function NotifyPage() {
           <div className="grid gap-2">
             <Label htmlFor="n-base">{t("Link-back URL")}</Label>
             <Input
+              choices={typeof window === "undefined" ? [] : [window.location.origin]}
               id="n-base"
               placeholder="https://artex.example.com"
               value={baseURL}
@@ -334,6 +336,7 @@ export default function NotifyPage() {
           <div className="grid gap-2">
             <Label htmlFor="n-digest">{t("Digest interval (minutes)")}</Label>
             <Input
+              choices={DIGEST_MINUTES}
               id="n-digest"
               type="number"
               min={1}
@@ -347,6 +350,7 @@ export default function NotifyPage() {
           <div className="grid gap-2">
             <Label htmlFor="n-summary-max">{t("Summary length (characters)")}</Label>
             <Input
+              choices={SUMMARY_LENGTHS}
               id="n-summary-max"
               type="number"
               min={0}
@@ -364,6 +368,7 @@ export default function NotifyPage() {
           <div className="grid gap-2">
             <Label htmlFor="n-assets-max">{t("Assets listed per finding")}</Label>
             <Input
+              choices={ASSET_COUNTS}
               id="n-assets-max"
               type="number"
               min={0}
@@ -554,6 +559,7 @@ export default function NotifyPage() {
               <div className="grid gap-2">
                 <Label htmlFor="n-rate">{t("Rate limit (messages/min)")}</Label>
                 <Input
+                  choices={PER_MINUTE}
                   id="n-rate"
                   type="number"
                   min={0}

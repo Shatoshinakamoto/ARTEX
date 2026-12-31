@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { CHAT_SEND_MODE_OPTIONS, type ChatSendMode, setChatSendMode, useChatSendMode } from "@/lib/chat-send-mode";
+import { LOCAL_PROXIES, PARALLEL, PYTHON_PATHS } from "@/lib/input-choices";
 import type { Settings } from "@/lib/types";
 
 import {
@@ -419,6 +420,7 @@ export default function SystemSettingsPage() {
             </Label>
             <div className="flex items-center gap-2">
               <Input
+                choices={LOCAL_PROXIES}
                 id="global-proxy"
                 autoComplete="off"
                 placeholder={t("socks5://user:pass@host:1080 or http://host:port (empty = direct)")}
@@ -736,6 +738,7 @@ export default function SystemSettingsPage() {
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
+                    choices={LOCAL_PROXIES}
                     id="ws-proxy"
                     autoComplete="off"
                     placeholder={t("http://host:port or socks5://host:port (empty = direct)")}
@@ -791,6 +794,7 @@ export default function SystemSettingsPage() {
           <CardContent className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Input
+                choices={PYTHON_PATHS}
                 className="font-mono text-sm"
                 placeholder={t("/usr/bin/python3 (empty = auto-detect)")}
                 value={pyInterp}
@@ -824,6 +828,7 @@ export default function SystemSettingsPage() {
           <CardContent className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Input
+                choices={PARALLEL}
                 type="number"
                 min={1}
                 className="w-32 font-mono text-sm"

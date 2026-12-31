@@ -254,6 +254,7 @@ export default function ChatBridgePage() {
           <div className="grid gap-2">
             <Label htmlFor="cb-base">{t("API URL (optional)")}</Label>
             <Input
+              choices={["https://api.telegram.org"]}
               id="cb-base"
               placeholder="https://api.telegram.org"
               value={form.baseURL}
